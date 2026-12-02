@@ -143,7 +143,7 @@ export function adminRoutes({ db, config, usage, catalog, codes, trends, weather
       weather: { provider: weather.provider, probe, lastError: weather.lastError },
       ops: operations(),
       trends: trends.status(),
-      integrations: { ai: Boolean(capabilities?.ai), stripe: Boolean(capabilities?.billing), email: Boolean(mailer?.configured), push: Boolean(capabilities?.push), backgroundRemovalService: Boolean(capabilities?.cutoutService) }
+      integrations: { ai: Boolean(capabilities?.ai), stripe: Boolean(capabilities?.billing), email: Boolean(mailer?.configured), push: Boolean(capabilities?.push), backgroundRemovalService: Boolean(capabilities?.cutoutService), studioPhotos: Boolean(capabilities?.studio) }
     });
   });
 

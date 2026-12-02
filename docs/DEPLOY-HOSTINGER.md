@@ -81,6 +81,7 @@ npm run live:check
 4. **AI stylist.** Set `ANTHROPIC_API_KEY`. Read the cost notes in BUSINESS.md first; the default per-user daily cap is 12 calls.
 5. **Reminders (push and email).** Nothing to set up for push: keys are generated into `DATA_DIR/secrets` on first start (keep that folder in your backups, because devices subscribed with these keys stop receiving notifications if the keys change). Email reminders need the `SMTP_*` settings and `APP_URL`. The reminder timer runs inside the Node process, so the app must stay running (Business Cloud Node apps do; if your plan sleeps idle apps, reminders only go out while it is awake). Open *You → Reminders* and press "Send me a test". On iPhone, notifications work only after the person adds the app to the Home Screen.
 6. **Background removal fallback (optional).** `REMOVEBG_API_KEY`.
+   **AI studio photos (optional).** `GEMINI_API_KEY` from aistudio.google.com/apikey, on a project with billing turned on (about US$0.04 a photo; on the free tier Google may use the photos to improve its products).
 
 ## 6. Updating
 

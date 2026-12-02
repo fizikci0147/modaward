@@ -1290,5 +1290,15 @@ export default {
   "Waves": "Vagues",
   "Wide stripe": "Rayure large",
   "Windowpane": "Carreau fenêtre",
-  "Zebra": "Zèbre"
+  "Zebra": "Zèbre",
+  "Studio photo ready. Save to keep it.": "Photo studio prête. Enregistre pour la garder.",
+  "Making a studio photo…": "Création d’une photo studio…",
+  "Studio photo": "Photo studio",
+  "Made by AI from your photo. Check it still looks like your piece.": "Créée par l’IA à partir de ta photo. Vérifie qu’elle ressemble toujours à ta pièce.",
+  "Make a studio photo": "Créer une photo studio",
+  "Studio photos are temporarily unavailable. Your own photo still works.": "Les photos studio sont momentanément indisponibles. Ta propre photo fonctionne toujours.",
+  "We could not make a studio photo from that picture. Try a clearer photo of the piece.": "Impossible de créer une photo studio à partir de cette image. Essaie une photo plus nette de la pièce.",
+  "The studio photo came back in an unexpected format.": "La photo studio est revenue dans un format inattendu.",
+  "Studio photos are a Pro feature.": "Les photos studio sont une fonction Pro.",
+  "Studio photos are not switched on for this site.": "Les photos studio ne sont pas activées sur ce site."
 };

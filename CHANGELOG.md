@@ -6,6 +6,9 @@ Versions follow [semver](https://semver.org): **major** = a change that needs ac
 
 ## [Unreleased]
 
+### Added
+- **AI studio photos.** A "Make a studio photo" button on a piece (new or saved) turns the person's own snapshot, even one of themselves wearing it, into a clean catalogue-style product image of that same piece: front view, pressed, on white, then cut out in the browser like every other photo. Uses Google's Gemini image model (about US$0.04 a photo), Pro only (or everyone with `FREE_AI=1`), capped per person and per site each day. Off until the owner sets `GEMINI_API_KEY`. The person sees the result before saving and can switch back to their own photo.
+
 ### Added (not yet visible in the app)
 - **Catalogue look, engine only.** A library of 56 fabrics and prints (`src/shared/fabrics.js`) and a recolouring renderer (`src/shared/catalogue.js`) that lays any colour and pattern over a garment template while keeping its folds and highlights. Tooling to add templates from photographs (`npm run template:add`), a coverage report (`npm run template:check`) and the shot list for all 54 garment types (`docs/TEMPLATES.md`). The screen that uses it comes next; no templates ship yet, so nothing changes for people using the app.
 
