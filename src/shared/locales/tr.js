@@ -1290,5 +1290,15 @@ export default {
   "Waves": "Dalgalar",
   "Wide stripe": "Geniş çizgi",
   "Windowpane": "Pencere ekose",
-  "Zebra": "Zebra"
+  "Zebra": "Zebra",
+  "Studio photo ready. Save to keep it.": "Stüdyo fotoğrafı hazır. Saklamak için kaydet.",
+  "Making a studio photo…": "Stüdyo fotoğrafı hazırlanıyor…",
+  "Studio photo": "Stüdyo fotoğrafı",
+  "Made by AI from your photo. Check it still looks like your piece.": "Fotoğrafından yapay zekâ ile oluşturuldu. Hâlâ senin parçana benzediğini kontrol et.",
+  "Make a studio photo": "Stüdyo fotoğrafı oluştur",
+  "Studio photos are temporarily unavailable. Your own photo still works.": "Stüdyo fotoğrafları şu anda kullanılamıyor. Kendi fotoğrafın yine de çalışır.",
+  "We could not make a studio photo from that picture. Try a clearer photo of the piece.": "Bu görselden stüdyo fotoğrafı oluşturamadık. Parçanın daha net bir fotoğrafını dene.",
+  "The studio photo came back in an unexpected format.": "Stüdyo fotoğrafı beklenmedik bir biçimde geldi.",
+  "Studio photos are a Pro feature.": "Stüdyo fotoğrafları bir Pro özelliğidir.",
+  "Studio photos are not switched on for this site.": "Stüdyo fotoğrafları bu sitede açık değil."
 };

@@ -66,6 +66,7 @@ Common codes: `bad_request` 400, `unauthorized` 401, `upgrade_required` 402, `fo
 | `GET /api/insights` | style DNA |
 | `POST /api/ai/analyze-garment` `{image}` | Pro; needs `ANTHROPIC_API_KEY` |
 | `POST /api/photos/cutout` `{image}` | Pro; needs `REMOVEBG_API_KEY` |
+| `POST /api/photos/studio` `{image, type?}` | AI studio photo of the piece, returned as a data URL. Pro; needs `GEMINI_API_KEY`; `STUDIO_DAILY_LIMIT` per person per day |
 | `POST /api/billing/checkout` `{interval: month\|year}` · `POST /api/billing/portal` | return `{url}` |
 | `POST /api/billing/webhook` | Stripe, signature-verified |
 | `GET /api/admin/metrics` | `ADMIN_EMAILS` only |

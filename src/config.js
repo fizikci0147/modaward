@@ -126,6 +126,14 @@ export function loadConfig(env = process.env, { dotenv = env === process.env } =
       dailyLimitPerUser: int(env.CUTOUT_DAILY_LIMIT, 30)
     },
 
+    // AI "studio photo" of a person's own garment snapshot (Google Gemini image editing). Off without a key.
+    studio: {
+      apiKey: str(env.GEMINI_API_KEY),
+      model: str(env.GEMINI_IMAGE_MODEL, 'gemini-2.5-flash-image'),
+      dailyLimitPerUser: int(env.STUDIO_DAILY_LIMIT, 40),
+      dailyLimitGlobal: int(env.STUDIO_GLOBAL_DAILY_LIMIT, 1000)
+    },
+
     plans: {
       // "free": everyone gets everything, nothing is sold (the default). "paid": Free and Pro plans with Stripe.
       pricing: str(env.PRICING, 'free').toLowerCase() === 'paid' ? 'paid' : 'free',

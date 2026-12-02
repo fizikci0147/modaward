@@ -9,7 +9,7 @@ import { CATEGORIES, TYPES, typesFor, PATTERNS, WARMTH_LABELS, FORMALITY_LABELS 
 import { PALETTE, colorName } from '/shared/color.js';
 import { cap, money } from '/js/format.js';
 import { useQuery, navigate } from '/js/router.js';
-import { readPhoto } from '/js/photo.js';
+import { readPhoto, makeStudioPhoto } from '/js/photo.js';
 import { BulkAddSheet } from '/js/views/bulk.js';
 import { TouchUp } from '/js/views/touchup.js';
 import { ClosetInsights } from '/js/views/closet-insights.js';
@@ -133,6 +133,7 @@ export function GarmentSheet({ garment, onClose, caps, onSplit }) {
   const [removeBg, setRemoveBg] = useState(true);
   const [working, setWorking] = useState(false);
   const [touchUp, setTouchUp] = useState(false);
+  const [studioBusy, setStudioBusy] = useState(false);
   const [studio, setStudio] = useState(true); // the studio finish (straightened, wrinkle shading softened) on the cut-out
   const cutoutNow = photos ? (!studio && photos.plainCutout ? photos.plainCutout : photos.cutout) : null;
   const photo = photos ? (removeBg && cutoutNow ? cutoutNow : photos.original) : null;
@@ -179,6 +180,25 @@ export function GarmentSheet({ garment, onClose, caps, onSplit }) {
       fail(e);
     } finally {
       setWorking(false);
+    }
+  };
+
+  // AI studio photo: a clean catalogue-style image of the same piece, made from the new photo or the saved one
+  const studioPhoto = async () => {
+    const source = photos?.original || preview;
+    if (!source) return;
+    setStudioBusy(true);
+    try {
+      const out = await makeStudioPhoto(source, { type: form.type, post: (url, body) => api.post(url, body) });
+      setPhotos({ original: out.original, cutout: out.cutout, plainCutout: null, reason: null, pieces: 1, file: photos?.file, studioAi: true });
+      setRemoveBg(true);
+      setRemovePhoto(false);
+      if (out.color && !editing && !touched.color) set({ color: out.color });
+      toast(t('Studio photo ready. Save to keep it.'));
+    } catch (e) {
+      fail(e);
+    } finally {
+      setStudioBusy(false);
     }
   };
 
@@ -250,17 +270,19 @@ export function GarmentSheet({ garment, onClose, caps, onSplit }) {
           onDrop=${(e) => { e.preventDefault(); setOver(false); onFile(e.dataTransfer.files?.[0]); }}
           style=${{ aspectRatio: '1', minHeight: 0 }}>
           ${(photo || preview) && !removePhoto ? html`<img class=${photo && removeBg && photos.cutout ? 'cutout' : ''} src=${photo || preview} alt=${t('Your photo')} />` : html`<${GarmentArt} type=${form.type} color=${form.color} pattern=${form.pattern} class="" />`}
-          ${working ? html`<span class="drop-busy"><${Spinner} /> ${t('Removing background…')}</span>` : (!(photo || preview) || removePhoto) ? html`<span class="small" style=${{ position: 'absolute', bottom: '12px' }}><${Icon} name="camera" size="14" /> ${t('Add a photo')}</span>` : null}
+          ${studioBusy ? html`<span class="drop-busy"><${Spinner} /> ${t('Making a studio photo…')}</span>` : working ? html`<span class="drop-busy"><${Spinner} /> ${t('Removing background…')}</span>` : (!(photo || preview) || removePhoto) ? html`<span class="small" style=${{ position: 'absolute', bottom: '12px' }}><${Icon} name="camera" size="14" /> ${t('Add a photo')}</span>` : null}
         </div>
         <input ref=${fileRef} type="file" accept="image/*" capture=${undefined} hidden onChange=${(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
         <div class="row-wrap">
           <button class="btn btn-outline btn-s" onClick=${() => fileRef.current?.click()} disabled=${working}><${Icon} name="upload" />${(photo || preview) && !removePhoto ? t('Replace') : t('Upload')}</button>
           ${(photo || preview) && !removePhoto ? html`<button class="btn btn-ghost btn-s" onClick=${() => { setPhotos(null); setPreview(null); setRemovePhoto(true); }}>${t('Remove')}</button>` : null}
         </div>
-        ${photos && photos.cutout ? html`<div class="spread"><div><div class="label">${t('Remove background')}</div><div class="hint">${t('Shows just the garment')}</div></div><${Switch} label=${t('Remove background')} checked=${removeBg} onChange=${setRemoveBg} /></div>` : null}
+        ${photos && photos.cutout && photos.studioAi ? html`<div class="spread"><div><div class="label">${t('Studio photo')}</div><div class="hint">${t('Made by AI from your photo. Check it still looks like your piece.')}</div></div><${Switch} label=${t('Studio photo')} checked=${removeBg} onChange=${setRemoveBg} /></div>` : null}
+        ${photos && photos.cutout && !photos.studioAi ? html`<div class="spread"><div><div class="label">${t('Remove background')}</div><div class="hint">${t('Shows just the garment')}</div></div><${Switch} label=${t('Remove background')} checked=${removeBg} onChange=${setRemoveBg} /></div>` : null}
         ${photos && photos.cutout && photos.plainCutout && removeBg ? html`<div class="spread"><div><div class="label">${t('Studio finish')}</div><div class="hint">${t('Straightens the piece and softens wrinkles in the shading. Colours and prints stay as they are.')}</div></div><${Switch} label=${t('Studio finish')} checked=${studio} onChange=${setStudio} /></div>` : null}
         ${photos && photos.pieces >= 2 && onSplit ? html`<div class="callout stack" style=${{ gap: '8px' }}><span class="small">${t('This photo seems to show {n} pieces.', { n: photos.pieces })}</span><button class="btn btn-accent btn-s" onClick=${() => onSplit(photos.file)}><${Icon} name="sparkle" />${t('Add them separately')}</button></div>` : null}
-        ${photos ? html`<button class="btn btn-outline btn-s" onClick=${() => setTouchUp(true)} disabled=${working}><${Icon} name="edit" />${t('Touch up')}</button>` : null}
+        ${caps.studio && ((photos && !photos.studioAi) || (!photos && preview && !removePhoto)) ? html`<button class="btn btn-accent btn-s" onClick=${studioPhoto} disabled=${working || studioBusy}>${studioBusy ? html`<${Spinner} />` : html`<${Icon} name="sparkle" />`}${t('Make a studio photo')}</button>` : null}
+        ${photos && !photos.studioAi ? html`<button class="btn btn-outline btn-s" onClick=${() => setTouchUp(true)} disabled=${working}><${Icon} name="edit" />${t('Touch up')}</button>` : null}
         ${photos && !photos.cutout && photos.reason && caps.cutoutService ? html`<button class="btn btn-outline btn-s" onClick=${cloudCutout} disabled=${working}><${Icon} name="sparkle" />${t('Try high-accuracy removal')}</button>` : null}
         ${photos && !photos.cutout && photos.reason && !caps.cutoutService ? html`<p class="hint">${t('Tip: lay the piece on a plain, contrasting surface for a clean cut-out.')}</p>` : null}
         ${photo && caps.vision ? html`<button class="btn btn-accent btn-s" onClick=${analyse} disabled=${analysing}>${analysing ? html`<${Spinner} />` : html`<${Icon} name="sparkle" />`}${t('Auto-fill from photo')}</button>` : null}
@@ -455,6 +477,6 @@ export function ClosetView() {
           : html`<${Empty} title=${t('No matches')} text=${t('Try a different search or category.')} />`}`}
 
     ${sheet === 'bulk' ? html`<${BulkAddSheet} initial=${bulkInit} room=${limit != null ? Math.max(0, limit - garments.length) : null} vision=${Boolean(capabilities.vision && entitlements?.photoTagging)} onClose=${() => (setSheet(null), setBulkInit(null))} />` : null}
-    ${sheet && sheet !== 'bulk' ? html`<${GarmentSheet} garment=${sheet === 'add' ? null : sheet} caps=${{ vision: capabilities.vision && entitlements?.photoTagging, cutoutService: capabilities.cutoutService && entitlements?.photoTagging }} onSplit=${(file) => (setBulkInit({ files: [file], split: true }), setSheet('bulk'))} onClose=${() => setSheet(null)} />` : null}
+    ${sheet && sheet !== 'bulk' ? html`<${GarmentSheet} garment=${sheet === 'add' ? null : sheet} caps=${{ vision: capabilities.vision && entitlements?.photoTagging, cutoutService: capabilities.cutoutService && entitlements?.photoTagging, studio: capabilities.studio && entitlements?.photoTagging }} onSplit=${(file) => (setBulkInit({ files: [file], split: true }), setSheet('bulk'))} onClose=${() => setSheet(null)} />` : null}
   </div>`;
 }

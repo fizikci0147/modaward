@@ -1290,5 +1290,15 @@ export default {
   "Waves": "Onde",
   "Wide stripe": "Riga larga",
   "Windowpane": "Quadro finestra",
-  "Zebra": "Zebrato"
+  "Zebra": "Zebrato",
+  "Studio photo ready. Save to keep it.": "Foto da studio pronta. Salva per tenerla.",
+  "Making a studio photo…": "Creazione della foto da studio…",
+  "Studio photo": "Foto da studio",
+  "Made by AI from your photo. Check it still looks like your piece.": "Creata dall’IA dalla tua foto. Controlla che somigli ancora al tuo capo.",
+  "Make a studio photo": "Crea una foto da studio",
+  "Studio photos are temporarily unavailable. Your own photo still works.": "Le foto da studio non sono disponibili al momento. La tua foto funziona comunque.",
+  "We could not make a studio photo from that picture. Try a clearer photo of the piece.": "Non siamo riusciti a creare una foto da studio da quell’immagine. Prova una foto più nitida del capo.",
+  "The studio photo came back in an unexpected format.": "La foto da studio è arrivata in un formato inatteso.",
+  "Studio photos are a Pro feature.": "Le foto da studio sono una funzione Pro.",
+  "Studio photos are not switched on for this site.": "Le foto da studio non sono attive su questo sito."
 };

@@ -12,6 +12,7 @@ import { createShopService } from './services/shop.js';
 import { createCodes } from './services/codes.js';
 import { createUsage } from './services/usage.js';
 import { createCutoutService } from './services/cutout.js';
+import { createStudioService } from './services/studio.js';
 import { createBilling } from './services/billing.js';
 import { persistentSecret } from './services/secrets.js';
 import { createLinker } from './shop/links.js';
@@ -59,6 +60,7 @@ export async function createDeps(config, overrides = {}) {
   const ai = await createAiClient(config, usage, log, overrides.aiClient);
   const stylist = ai ? createStylist({ ai, db, log }) : null;
   const cutoutService = overrides.cutoutService === undefined ? createCutoutService(config, usage, log, overrides.fetch) : overrides.cutoutService;
+  const studioService = overrides.studioService === undefined ? createStudioService(config, usage, log, overrides.fetch) : overrides.studioService;
   // nothing is sold in the free version, so there is no billing at all (even if Stripe keys are present)
   const billing = overrides.billing === undefined ? (config.plans.pricing === 'paid' ? createBilling(config, repos, log, overrides.fetch) : null) : overrides.billing;
 
@@ -66,6 +68,7 @@ export async function createDeps(config, overrides = {}) {
     ai: Boolean(stylist),
     vision: Boolean(stylist),
     cutoutService: Boolean(cutoutService),
+    studio: Boolean(studioService),
     billing: Boolean(billing && (config.stripe.priceMonthly || config.stripe.priceYearly)),
     // who runs this site, shown in the privacy policy (set OPERATOR_NAME and CONTACT_EMAIL)
     operator: config.operator,
@@ -80,7 +83,7 @@ export async function createDeps(config, overrides = {}) {
   trends.load();
 
   const codes = createCodes({ db, repos });
-  const deps = { config, db, repos, codes, trends, log, images, mailer, weather, linker, catalog, usage, stylist, cutoutService, billing, capabilities, extraApiRoutes: [] };
+  const deps = { config, db, repos, codes, trends, log, images, mailer, weather, linker, catalog, usage, stylist, cutoutService, studioService, billing, capabilities, extraApiRoutes: [] };
   deps.outfits = createOutfitService({ repos, weather, config, stylist });
   deps.shop = createShopService({ repos, weather, catalog, linker, config, stylist });
   deps.push = overrides.push === undefined ? await createPush(config, db, log, overrides.pushSender) : overrides.push;

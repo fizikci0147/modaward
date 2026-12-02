@@ -155,3 +155,41 @@ export async function readPhoto(file, { removeBackground = true, split = false }
   }
   return { original, cutout, plainCutout, cutoutReason, color, pieces };
 }
+
+/** A data URL as a File, without fetch() (the CSP's connect-src does not allow data: URLs). */
+function dataUrlToFile(dataUrl, name) {
+  const [head, b64] = dataUrl.split(',');
+  const type = /data:([^;]+)/.exec(head)?.[1] || 'image/png';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], name, { type });
+}
+
+/**
+ * AI studio photo: send the person's own photo of a piece to the server, which asks an image model for a clean
+ * catalogue shot of the same piece on white, then cut that white away in the browser so it sits on every theme like
+ * the other cut-outs. `source` is a data URL (a freshly picked photo) or the URL of the piece's saved photo.
+ * @returns {Promise<{original: string, cutout: string, color: string|null}>}
+ */
+export async function makeStudioPhoto(source, { type, post }) {
+  let original = source;
+  if (!/^data:image\/(jpeg|png|webp);base64,/.test(source)) {
+    const res = await fetch(source, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(t('That photo could not be read. Try a JPEG or PNG.'));
+    const blob = await res.blob();
+    original = (await readPhoto(new File([blob], 'piece', { type: blob.type || 'image/jpeg' }), { removeBackground: false })).original;
+  }
+  const { image } = await post('/photos/studio', { image: original, ...(type ? { type } : {}) });
+  let cutout = image;
+  let color = null;
+  try {
+    const p = await readPhoto(dataUrlToFile(image, 'studio'), { removeBackground: true });
+    // the model already pressed and straightened it, so the plain cut-out (no extra studio finish) is the one to keep
+    if (p.cutout) cutout = p.plainCutout || p.cutout;
+    color = p.color;
+  } catch {
+    /* keep the studio image on its white background */
+  }
+  return { original, cutout, color };
+}
